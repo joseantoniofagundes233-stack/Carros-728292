@@ -6,6 +6,16 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -o "$z"; fi
+          done
+          if [ ! -f project.godot ] || [ ! -f export_presets.cfg ]; then
+            echo "Faltam arquivos do projeto na raiz. Envie o corrida-real.zip."
+            ls -la
+            exit 1
+          fi
       - name: Preparar
         run: |
           mkdir -p ~/.local/share/godot/export_templates ~/.config
