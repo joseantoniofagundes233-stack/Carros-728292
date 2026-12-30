@@ -1,0 +1,36 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+      - name: Baixar modelo GLB e texturas PBR
+        run: |
+          wget -O carro.glb https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb
+          baixar() {
+            wget -O t.zip "https://ambientcg.com/get?file=$1_1K-JPG.zip"
+            unzip -o t.zip -d t
+            cp t/$1_1K-JPG_Color.jpg $2_cor.jpg
+            cp t/$1_1K-JPG_NormalGL.jpg $2_normal.jpg
+            cp t/$1_1K-JPG_Roughness.jpg $2_rug.jpg
+            rm -rf t t.zip
+          }
+          baixar Asphalt012 asfalto
+          baixar Grass004 grama
+      - name: Compilar
+        run: |
+          mkdir -p build
+          godot --headless --import || true
+          godot --headless --export-debug "Android" build/corrida.apk
+          test -f build/corrida.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrida-apk
+          path: build/corrida.apk
